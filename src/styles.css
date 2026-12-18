@@ -5157,3 +5157,318 @@ pre,
     font-size: 14.5px;
   }
 }
+
+/* =========================================================
+   Timsort 4 Mechanisms & Galloping Mode (Slides 04–09)
+   Synced to Apple Bento Grid Pearlescent Rose/Purple/Orange
+   ========================================================= */
+.tm-list {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.tm-list li {
+  font-size: var(--fs-body);
+  line-height: var(--body-lh);
+  color: var(--text-body);
+}
+
+.tm-list li::marker {
+  color: var(--accent-1);
+}
+
+.tm-list strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.tm-list code,
+.tm-callout code {
+  font-size: 0.9em;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-1);
+}
+
+.tm-array-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.tm-array-grid-16 {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+@media (max-width: 1024px) {
+  .tm-array-grid-16 {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+.tm-run-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  min-width: 58px;
+}
+
+.tm-cell {
+  min-width: 38px;
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border-subtle);
+  background: #ffffff;
+  color: var(--text-primary);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.04);
+  transition: transform 0.2s var(--apple-ease), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tm-cell:hover {
+  transform: translateY(-2px);
+}
+
+.tm-array-grid-16 .tm-cell {
+  min-width: 0;
+  padding: 0 2px;
+  height: 44px;
+  font-size: 0.86rem;
+}
+
+.tm-cell small {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.tm-cell.asc {
+  background: #fdf2f8;
+  border-color: #db2777;
+  color: #be185d;
+}
+
+.tm-cell.desc {
+  background: #fff7ed;
+  border-color: #ea580c;
+  color: #c2410c;
+}
+
+.tm-cell.hit {
+  background: #ede9fe;
+  border-color: #7c3aed;
+  color: #6d28d9;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.14);
+}
+
+.tm-cell.bulk {
+  background: #fce7f3;
+  border-color: #ec4899;
+  color: #9d174d;
+}
+
+.tm-cell.in-bulk {
+  box-shadow: inset 0 -3px 0 rgba(219, 39, 119, 0.58);
+}
+
+.tm-cell.dim {
+  opacity: 0.42;
+  background: var(--surface-inner);
+}
+
+.tm-arrow {
+  display: inline-flex;
+  align-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #c2410c;
+  background: rgba(249, 115, 22, 0.11);
+  border: 1px solid rgba(249, 115, 22, 0.32);
+  border-radius: 9999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.tm-arrow.purple {
+  color: #6d28d9;
+  background: rgba(124, 58, 237, 0.10);
+  border-color: rgba(124, 58, 237, 0.30);
+}
+
+.tm-stack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.tm-stack-row {
+  position: relative;
+  overflow: hidden;
+  border-radius: 13px;
+  padding: 10px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1.5px solid transparent;
+}
+
+.tm-stack-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--bar-w, 50%);
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.tm-stack-row > span {
+  position: relative;
+  z-index: 1;
+}
+
+.tm-stack-pink {
+  background: #fff5f9;
+  border-color: rgba(219, 39, 119, 0.42);
+  color: #be185d;
+}
+.tm-stack-pink::before {
+  background: linear-gradient(90deg, #ec4899, #db2777);
+}
+
+.tm-stack-purple {
+  background: #f5f0ff;
+  border-color: rgba(124, 58, 237, 0.42);
+  color: #6d28d9;
+}
+.tm-stack-purple::before {
+  background: linear-gradient(90deg, #a855f7, #7c3aed);
+}
+
+.tm-stack-orange {
+  background: #fff7ed;
+  border-color: rgba(234, 88, 12, 0.42);
+  color: #c2410c;
+}
+.tm-stack-orange::before {
+  background: linear-gradient(90deg, #fb923c, #ea580c);
+}
+
+.tm-callout {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fff0f6;
+  border: 1px solid rgba(219, 39, 119, 0.24);
+  border-left: 4px solid #db2777;
+  font-size: var(--fs-body);
+  line-height: var(--body-lh);
+  color: var(--text-body);
+}
+
+.tm-callout strong {
+  color: var(--text-primary);
+}
+
+.tm-callout.orange {
+  background: #fff7ed;
+  border-color: rgba(234, 88, 12, 0.26);
+  border-left-color: #ea580c;
+}
+
+.tm-callout.purple {
+  background: #f5f0ff;
+  border-color: rgba(124, 58, 237, 0.26);
+  border-left-color: #7c3aed;
+}
+
+.tm-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.tm-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tm-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.tm-legend-dot.purple {
+  background: #ede9fe;
+  border: 1.5px solid #7c3aed;
+}
+
+.tm-legend-dot.orange {
+  background: #fff7ed;
+  border: 1.5px solid #ea580c;
+}
+
+.tm-legend-dot.pink {
+  background: #fdf2f8;
+  border: 1.5px solid #db2777;
+}
+
+.tm-card-link {
+  cursor: pointer;
+}
+
+@media (min-width: 1500px) and (min-height: 860px) {
+  .tm-list {
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .tm-cell {
+    min-width: 44px;
+    height: 46px;
+    font-size: 1rem;
+  }
+  .tm-array-grid-16 .tm-cell {
+    height: 52px;
+    font-size: 0.96rem;
+  }
+  .tm-cell small {
+    font-size: 0.72rem;
+  }
+  .tm-stack-row {
+    padding: 13px 16px;
+    font-size: 0.98rem;
+  }
+  .tm-callout {
+    padding: 12px 16px;
+  }
+}

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import {
+  SLIDES_DATA,
+  TIMSORT_MECH_CODES,
   TIMSORT_PYTHON_TABS,
   INTROSORT_PYTHON_CODE,
   INTROSORT_OFFSET_CODE,
@@ -191,15 +193,15 @@ export default function SlideRenderer({ slide, onNextSlide }) {
   const [hs17LcIdx, setHs17LcIdx] = useState(0);
 
   useEffect(() => {
-    if (slide.id !== 16 && slide.id !== 18) return undefined;
+    if (slide.id !== 22 && slide.id !== 24) return undefined;
     const onKeyDown = (e) => {
       if (['INPUT', 'TEXTAREA'].includes(e.target?.tagName)) return;
-      if (slide.id === 16) {
+      if (slide.id === 22) {
         if (e.key === '1') setHs16Focus((prev) => (prev === 'iter' ? null : 'iter'));
         else if (e.key === '2') setHs16Focus((prev) => (prev === 'build' ? null : 'build'));
         else if (e.key === '3') setHs16Focus((prev) => (prev === 'extract' ? null : 'extract'));
         else if (e.key === '0' || e.key === 'Escape') setHs16Focus(null);
-      } else if (slide.id === 18) {
+      } else if (slide.id === 24) {
         if (e.key.toLowerCase() === 'd') setHs17IsDos((prev) => !prev);
         else if (e.key.toLowerCase() === 'k') {
           setHs17LcIdx((prev) => (prev + 1) % HS17_LC_STEPS.length);
@@ -222,7 +224,7 @@ export default function SlideRenderer({ slide, onNextSlide }) {
               >
                 <div className="flex-row justify-between flex-wrap gap-2">
                   <span className="badge-pill badge-blue">Môn học: Cấu trúc dữ liệu và Giải thuật</span>
-                  <span className="bento-caption">Slide 01 / 19 • 0.5 phút</span>
+                  <span className="bento-caption">Slide 01 / {SLIDES_DATA.length} • 0.5 phút</span>
                 </div>
                 <h1 className="hero-title mt-3">
                   KHOẢNG CÁCH GIỮA SÁCH GIÁO KHOA VÀ HỆ THỐNG THỰC TẾ
@@ -519,9 +521,439 @@ export default function SlideRenderer({ slide, onNextSlide }) {
         );
 
       case 4:
+        return (
+          <div className="bento-grid flex-1 min-h-0">
+            <div className="bento-col col-6">
+              <motion.div variants={itemVariants} className="bento-card flex-1">
+                <div className="flex-row justify-between items-center gap-2">
+                  <span className="badge-pill badge-mint">Minh họa trực quan</span>
+                  <span className="bento-caption mono">Quét 1 lượt O(n)</span>
+                </div>
+                <h3 className="bento-title mt-2">Quét mảng tách thành các Run</h3>
+                <p className="bento-body mt-2">
+                  Input: <code>[2, 5, 8, 12, 9, 6, 3, 7, 10]</code>
+                </p>
+
+                <p className="bento-body mt-3">
+                  <strong>Run 1 (Tăng dần):</strong> <code>a[i] &gt;= a[i-1]</code> → giữ nguyên
+                </p>
+                <div className="tm-array-row">
+                  <div className="tm-cell asc">2</div>
+                  <div className="tm-cell asc">5</div>
+                  <div className="tm-cell asc">8</div>
+                  <div className="tm-cell asc">12</div>
+                  <div className="tm-cell dim">9</div>
+                  <div className="tm-cell dim">6</div>
+                  <div className="tm-cell dim">3</div>
+                </div>
+
+                <p className="bento-body mt-3">
+                  <strong>Run 2 (Giảm nghiêm ngặt):</strong> <code>a[i] &lt; a[i-1]</code> → đảo ngược tại chỗ
+                </p>
+                <div className="tm-array-row">
+                  <div className="tm-cell desc">9</div>
+                  <div className="tm-cell desc">6</div>
+                  <div className="tm-cell desc">3</div>
+                  <span className="tm-arrow">⟶ reverse() ⟶</span>
+                  <div className="tm-cell asc">3</div>
+                  <div className="tm-cell asc">6</div>
+                  <div className="tm-cell asc">9</div>
+                </div>
+              </motion.div>
+
+              <motion.div variants={itemVariants} className="bento-card bento-card-accent bento-card-auto">
+                <span className="badge-pill badge-rose">Bảo toàn tính ổn định</span>
+                <div className="tm-callout mt-2">
+                  <strong>Tại sao phải giảm nghiêm ngặt (<code>&lt;</code>)?</strong>
+                  <br />
+                  Nếu mảng có <code>[5a, 5b]</code> mà đem đảo thành <code>[5b, 5a]</code> thì thuật toán sẽ phá vỡ{' '}
+                  <strong>Stable Sort</strong>!
+                </div>
+              </motion.div>
+            </div>
+
+            <motion.div variants={itemVariants} className="col-6 h-full min-h-0">
+              <CodeBlock title="count_run.py" language="python" code={TIMSORT_MECH_CODES.countRun} />
+            </motion.div>
+          </div>
+        );
+
+      case 5:
+        return (
+          <div className="bento-grid flex-1 min-h-0">
+            <div className="bento-col col-6">
+              <motion.div variants={itemVariants} className="bento-card bento-card-accent flex-1">
+                <div className="flex-row justify-between items-center gap-2">
+                  <span className="badge-pill badge-mint">Tham số cốt lõi</span>
+                  <span className="bento-caption mono">Tính bằng dịch bit từ N</span>
+                </div>
+                <div className="hero-stat-accent mt-2">minrun = 32–64</div>
+                <ul className="tm-list">
+                  <li>
+                    Chọn <code>minrun</code> sao cho <code>N / minrun</code> bằng hoặc hơi nhỏ hơn một{' '}
+                    <strong>lũy thừa của 2</strong>.
+                  </li>
+                  <li>
+                    Nếu <code>len(run) &lt; minrun</code>, kéo dài run cho đủ <code>minrun</code> bằng{' '}
+                    <strong>Binary Insertion Sort</strong>.
+                  </li>
+                  <li>
+                    <strong>Ưu điểm:</strong> Tìm vị trí chèn chỉ mất <code>O(log k)</code> phép so sánh (rất quan
+                    trọng trong Python khi so sánh object đắt).
+                  </li>
+                </ul>
+              </motion.div>
+
+              <motion.div variants={itemVariants} className="bento-card bento-card-auto">
+                <span className="badge-pill badge-amber">Ví dụ (minrun = 4)</span>
+                <h3 className="bento-title mt-2">Mở rộng Run ngắn</h3>
+                <p className="bento-body mt-1">
+                  Run hiện có <code>[3, 6, 9]</code> (độ dài 3 &lt; 4), phần tử kế tiếp là <code>5</code>:
+                </p>
+                <div className="tm-array-row">
+                  <div className="tm-cell asc">3</div>
+                  <div className="tm-cell asc">6</div>
+                  <div className="tm-cell asc">9</div>
+                  <div className="tm-cell desc">
+                    5<small>chèn</small>
+                  </div>
+                  <span className="tm-arrow purple">⟶ Binary Insert ⟶</span>
+                  <div className="tm-cell asc">3</div>
+                  <div className="tm-cell hit">5</div>
+                  <div className="tm-cell asc">6</div>
+                  <div className="tm-cell asc">9</div>
+                </div>
+              </motion.div>
+            </div>
+
+            <motion.div variants={itemVariants} className="col-6 h-full min-h-0">
+              <CodeBlock
+                title="minrun_binary_insertion.py"
+                language="python"
+                code={TIMSORT_MECH_CODES.minrunInsertion}
+              />
+            </motion.div>
+          </div>
+        );
+
+      case 6:
+        return (
+          <div className="bento-grid flex-1 min-h-0">
+            <div className="bento-col col-5">
+              <motion.div variants={itemVariants} className="bento-card flex-1">
+                <span className="badge-pill badge-mint">2 Bất biến trên đỉnh Stack</span>
+                <h3 className="bento-title mt-2">Gọi 3 run trên cùng là A, B, C</h3>
+
+                <div className="tm-stack-list">
+                  <div className="tm-stack-row tm-stack-pink" style={{ '--bar-w': '30%' }}>
+                    <span>Top (C)</span>
+                    <span>len = 15</span>
+                  </div>
+                  <div className="tm-stack-row tm-stack-purple" style={{ '--bar-w': '50%' }}>
+                    <span>Middle (B)</span>
+                    <span>len = 25</span>
+                  </div>
+                  <div className="tm-stack-row tm-stack-orange" style={{ '--bar-w': '100%' }}>
+                    <span>Lower (A)</span>
+                    <span>len = 50</span>
+                  </div>
+                </div>
+
+                <div className="tm-callout mt-3">
+                  <strong>Điều kiện bắt buộc luôn đúng:</strong>
+                  <br />
+                  1. <code>|A| &gt; |B| + |C|</code> (50 &gt; 25 + 15 ✓)
+                  <br />
+                  2. <code>|B| &gt; |C|</code> (25 &gt; 15 ✓)
+                </div>
+
+                <p className="bento-body mt-3">
+                  Độ dài tăng tối thiểu theo <strong>dãy Fibonacci</strong> ⇒ chiều cao stack tối đa luôn là{' '}
+                  <code>O(log N)</code> (~85 phần tử ngay cả với mảng hàng tỷ phần tử).
+                </p>
+              </motion.div>
+            </div>
+
+            <div className="bento-col col-7">
+              <motion.div variants={itemVariants} className="bento-card bento-card-auto">
+                <span className="badge-pill badge-purple">Quy tắc xử lý khi vi phạm</span>
+                <h3 className="bento-title mt-2">Merge cân bằng thay vì Merge tham lam</h3>
+                <ul className="tm-list">
+                  <li>
+                    Nếu <code>|A| &lt;= |B| + |C|</code>: gộp <strong>B</strong> với run <strong>nhỏ hơn</strong> trong
+                    2 run lân cận <code>min(A, C)</code>.
+                  </li>
+                  <li>
+                    Nếu <code>|B| &lt;= |C|</code>: gộp trực tiếp <strong>B</strong> với <strong>C</strong>.
+                  </li>
+                  <li>Lặp lại kiểm tra cho tới khi cả 2 bất biến được khôi phục hoàn toàn.</li>
+                </ul>
+              </motion.div>
+
+              <motion.div variants={itemVariants} className="flex-1 min-h-0 flex flex-col">
+                <CodeBlock title="merge_collapse.py" language="python" code={TIMSORT_MECH_CODES.mergeCollapse} />
+              </motion.div>
+            </div>
+          </div>
+        );
+
+      case 7:
+        return (
+          <div className="bento-grid flex-1 min-h-0">
+            <motion.div variants={itemVariants} className="col-6 h-full min-h-0">
+              <div className="bento-card">
+                <span className="badge-pill badge-amber">Nút thắt của Merge thông thường</span>
+                <h3 className="bento-title mt-2">So sánh 1-1 bị chậm khi nào?</h3>
+                <p className="bento-body mt-1">Giả sử ta cần merge 2 run có dải giá trị tách biệt:</p>
+
+                <div className="tm-array-row mt-3">
+                  <span className="tm-run-label">Run A:</span>
+                  <div className="tm-cell asc">1</div>
+                  <div className="tm-cell asc">2</div>
+                  <div className="tm-cell asc">3</div>
+                  <div className="tm-cell dim">...</div>
+                  <div className="tm-cell asc">999</div>
+                  <div className="tm-cell asc">1000</div>
+                </div>
+
+                <div className="tm-array-row mt-2">
+                  <span className="tm-run-label">Run B:</span>
+                  <div className="tm-cell desc">5000</div>
+                  <div className="tm-cell desc">5001</div>
+                  <div className="tm-cell desc">5002</div>
+                </div>
+
+                <ul className="tm-list mt-3">
+                  <li>
+                    <strong>Merge thường:</strong> So sánh <code>1&lt;5000</code>, <code>2&lt;5000</code>, ...,{' '}
+                    <code>1000&lt;5000</code> → tốn <strong>1000 phép so sánh</strong>!
+                  </li>
+                  <li>
+                    <strong>Galloping Mode:</strong> Nhận ra Run A thắng liên tiếp → tìm nhanh vị trí chèn{' '}
+                    <code>5000</code> trong Run A chỉ với <strong>~10 phép so sánh</strong> rồi copy cả khối!
+                  </li>
+                </ul>
+
+                <div className="tm-callout orange mt-auto">
+                  Giảm số phép so sánh từ tuyến tính <code>O(k)</code> xuống logarit <code>O(log k)</code> khi dữ liệu
+                  phân cụm mạnh.
+                </div>
+              </div>
+            </motion.div>
+
+            <div className="bento-col col-6">
+              <motion.div variants={itemVariants} className="bento-card bento-card-accent flex-1">
+                <div className="flex-row justify-between items-center gap-2">
+                  <span className="badge-pill badge-mint">Ngưỡng kích hoạt</span>
+                  <span className="bento-caption mono">CPython Default</span>
+                </div>
+                <div
+                  className="hero-stat mt-2"
+                  style={{
+                    background: 'linear-gradient(135deg,#EA580C,#F97316)',
+                    WebkitBackgroundClip: 'text',
+                    backgroundClip: 'text',
+                  }}
+                >
+                  MIN_GALLOP = 7
+                </div>
+                <ul className="tm-list">
+                  <li>
+                    Bắt đầu ở chế độ <strong>One-pair-at-a-time</strong> (merge từng cặp 1-1).
+                  </li>
+                  <li>
+                    Đếm số lần thắng liên tiếp của mỗi bên: <code>count_a</code>, <code>count_b</code>.
+                  </li>
+                  <li>
+                    Khi 1 run thắng liên tiếp <strong>7 lần</strong> → chuyển sang <strong>Galloping Mode</strong>!
+                  </li>
+                </ul>
+              </motion.div>
+
+              <motion.div
+                variants={itemVariants}
+                className="bento-card flex-1"
+                style={{ borderColor: 'rgba(124,58,237,0.32)' }}
+              >
+                <span className="badge-pill badge-purple">Tự thích nghi (Adaptive)</span>
+                <h3 className="bento-title mt-2">Không bị chậm trên dữ liệu ngẫu nhiên</h3>
+                <ul className="tm-list">
+                  <li>
+                    Nếu bước nhảy gallop chép được <code>&gt;= 7</code> phần tử → giảm <code>min_gallop -= 1</code> (dễ
+                    gallop hơn ở lượt kế tiếp).
+                  </li>
+                  <li>
+                    Nếu chép được <code>&lt; 7</code> phần tử → thoát về merge 1-1 và tăng <code>min_gallop += 1</code>{' '}
+                    để tránh nhảy vô ích.
+                  </li>
+                </ul>
+              </motion.div>
+            </div>
+          </div>
+        );
+
+      case 8: {
+        const cells = [
+          { val: 2, idx: 0, cls: 'hit in-bulk' },
+          { val: 5, idx: 1, cls: 'hit in-bulk' },
+          { val: 8, idx: 2, cls: 'in-bulk' },
+          { val: 12, idx: 3, cls: 'hit in-bulk' },
+          { val: 15, idx: 4, cls: 'in-bulk' },
+          { val: 19, idx: 5, cls: 'in-bulk' },
+          { val: 24, idx: 6, cls: 'in-bulk' },
+          { val: 28, idx: 7, cls: 'hit in-bulk' },
+          { val: 31, idx: 8, cls: 'in-bulk' },
+          { val: 37, idx: 9, cls: 'in-bulk' },
+          { val: 44, idx: 10, cls: 'in-bulk' },
+          { val: 52, idx: 11, cls: 'desc' },
+          { val: 55, idx: 12, cls: '' },
+          { val: 60, idx: 13, cls: '' },
+          { val: 62, idx: 14, cls: '' },
+          { val: 64, idx: 15, cls: 'desc' },
+        ];
+        return (
+          <>
+            <div className="bento-grid bento-grid-auto">
+              <motion.div variants={itemVariants} className="bento-card bento-card-auto col-12">
+                <div className="flex-row justify-between items-center flex-wrap gap-2">
+                  <span className="badge-pill badge-amber">Bài toán minh họa • key = B[0] = 50</span>
+                  <div className="tm-legend">
+                    <span className="tm-legend-item">
+                      <span className="tm-legend-dot purple" />
+                      Bước nhảy 2^k - 1
+                    </span>
+                    <span className="tm-legend-item">
+                      <span className="tm-legend-dot orange" />
+                      Mốc &ge; 50 (Dừng / Kết quả)
+                    </span>
+                    <span className="tm-legend-item">
+                      <span className="tm-legend-dot pink" />
+                      Gạch hồng dưới: Cụm Bulk Copy A[0..10]
+                    </span>
+                  </div>
+                </div>
+                <p className="bento-body mt-2">
+                  Run A thắng liên tiếp 7 lần. Ta cần biết có bao nhiêu phần tử đầu của <strong>Run A</strong> nhỏ hơn{' '}
+                  <code>key = B[0] = 50</code>:
+                </p>
+                <div className="tm-array-grid-16">
+                  {cells.map((c) => (
+                    <div key={c.idx} className={`tm-cell ${c.cls}`}>
+                      {c.val}
+                      <small>i={c.idx}</small>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            </div>
+
+            <div className="bento-grid flex-1 min-h-0">
+              <motion.div
+                variants={itemVariants}
+                className="bento-card col-4"
+                style={{ borderColor: 'rgba(124,58,237,0.30)' }}
+              >
+                <span className="badge-pill badge-purple">Pha 1: Nhảy lũy thừa</span>
+                <h3 className="bento-title mt-2">
+                  Bước nhảy <code>2^k - 1</code>
+                </h3>
+                <ul className="tm-list">
+                  <li>
+                    <code>i = 0</code>: A[0] = 2 &lt; 50
+                  </li>
+                  <li>
+                    <code>i = 1</code>: A[1] = 5 &lt; 50
+                  </li>
+                  <li>
+                    <code>i = 3</code>: A[3] = 12 &lt; 50
+                  </li>
+                  <li>
+                    <code>i = 7</code>: A[7] = 28 &lt; 50
+                  </li>
+                  <li>
+                    <code>i = 15</code>: A[15] = 64 <strong>&ge; 50 (Dừng!)</strong>
+                  </li>
+                </ul>
+                <div className="tm-callout purple mt-auto">
+                  ⇒ Khoanh vùng: <code>(7, 15]</code>
+                </div>
+              </motion.div>
+
+              <motion.div
+                variants={itemVariants}
+                className="bento-card col-4"
+                style={{ borderColor: 'rgba(219,39,119,0.30)' }}
+              >
+                <span className="badge-pill badge-mint">Pha 2: Tìm nhị phân</span>
+                <h3 className="bento-title mt-2">
+                  Thu hẹp trong <code>(7, 15]</code>
+                </h3>
+                <ul className="tm-list">
+                  <li>
+                    <code>mid = 11</code>: A[11] = 52 &ge; 50 → <code>hi = 11</code>
+                  </li>
+                  <li>
+                    <code>mid = 9</code>: A[9] = 37 &lt; 50 → <code>lo = 10</code>
+                  </li>
+                  <li>
+                    <code>mid = 10</code>: A[10] = 44 &lt; 50 → <code>lo = 11</code>
+                  </li>
+                </ul>
+                <div className="tm-callout mt-auto">
+                  ⇒ Kết quả: <strong>index = 11</strong> (chính xác 11 phần tử nhỏ hơn 50)
+                </div>
+              </motion.div>
+
+              <motion.div variants={itemVariants} className="bento-card bento-card-accent col-4">
+                <span className="badge-pill badge-amber">Pha 3: Bulk Copy</span>
+                <h3 className="bento-title mt-2">Chép cả cụm 11 phần tử</h3>
+                <p className="bento-body mt-2">
+                  Copy nguyên khối <code>A[0..10]</code> vào mảng đích trong <strong>1 thao tác bộ nhớ</strong> (
+                  <code>memcpy</code> / slice), sau đó đặt <code>50</code> vào ngay sau!
+                </p>
+                <div className="tm-callout orange mt-auto">
+                  <strong>Độ phức tạp:</strong> Chỉ tốn <code>O(log k)</code> phép so sánh thay vì <code>O(k)</code>!
+                </div>
+              </motion.div>
+            </div>
+          </>
+        );
+      }
+
+      case 9:
+        return (
+          <div className="bento-grid flex-1 min-h-0">
+            <motion.div variants={itemVariants} className="col-7 h-full min-h-0">
+              <CodeBlock title="gallop_right.py" language="python" code={TIMSORT_MECH_CODES.gallopRight} />
+            </motion.div>
+
+            <div className="bento-col col-5">
+              <motion.div variants={itemVariants} className="flex-1 min-h-0 flex flex-col">
+                <CodeBlock title="merge_gallop_loop.py" language="python" code={TIMSORT_MECH_CODES.gallopMerge} />
+              </motion.div>
+
+              <motion.div variants={itemVariants} className="bento-card bento-card-accent bento-card-auto">
+                <span className="badge-pill badge-mint">Tổng kết hiệu năng Timsort</span>
+                <ul className="tm-list">
+                  <li>
+                    <strong>Best case:</strong> <code>O(N)</code> (mảng đã hoặc gần có thứ tự)
+                  </li>
+                  <li>
+                    <strong>Avg / Worst case:</strong> <code>O(N log N)</code>
+                  </li>
+                  <li>
+                    <strong>Tính chất:</strong> <strong>Stable</strong>, mặc định trong Python &amp; Java Objects.
+                  </li>
+                </ul>
+              </motion.div>
+            </div>
+          </div>
+        );
+
+      case 10:
         return <TimsortSimulator />;
 
-      case 5: {
+      case 11: {
         const activeTab =
           TIMSORT_PYTHON_TABS.find((t) => t.id === timsortTab) || TIMSORT_PYTHON_TABS[0];
         return (
@@ -593,7 +1025,7 @@ export default function SlideRenderer({ slide, onNextSlide }) {
         );
       }
 
-      case 6:
+      case 12:
         return (
           <>
             <div className="bento-grid bento-grid-auto">
@@ -683,7 +1115,7 @@ export default function SlideRenderer({ slide, onNextSlide }) {
           </>
         );
 
-      case 7:
+      case 13:
         return (
           <>
             <div className="bento-grid bento-grid-auto">
@@ -739,7 +1171,7 @@ export default function SlideRenderer({ slide, onNextSlide }) {
           </>
         );
 
-      case 8:
+      case 14:
         return (
           <>
             <div className="bento-grid bento-grid-auto">
@@ -821,7 +1253,7 @@ export default function SlideRenderer({ slide, onNextSlide }) {
           </>
         );
 
-      case 9:
+      case 15:
         return (
           <div className="bento-grid flex-1 min-h-0">
             <div className="bento-col col-4">
@@ -945,10 +1377,10 @@ export default function SlideRenderer({ slide, onNextSlide }) {
           </div>
         );
 
-      case 10:
+      case 16:
         return <IntrosortSimulator />;
 
-      case 11:
+      case 17:
         return (
           <div className="bento-grid flex-1 min-h-0">
             <motion.div variants={itemVariants} className="col-6 h-full min-h-0">
@@ -999,7 +1431,7 @@ export default function SlideRenderer({ slide, onNextSlide }) {
           </div>
         );
 
-      case 12:
+      case 18:
         return (
           <>
             <div className="bento-grid bento-grid-auto">
@@ -1086,7 +1518,7 @@ export default function SlideRenderer({ slide, onNextSlide }) {
           </>
         );
 
-      case 13:
+      case 19:
         return (
           <div className="bento-grid flex-1 min-h-0">
             <div className="bento-col col-6">
@@ -1121,7 +1553,7 @@ export default function SlideRenderer({ slide, onNextSlide }) {
           </div>
         );
 
-      case 14:
+      case 20:
         return (
           <>
             <div className="bento-grid flex-1 min-h-0">
@@ -1205,10 +1637,10 @@ export default function SlideRenderer({ slide, onNextSlide }) {
           </>
         );
 
-      case 15:
+      case 21:
         return <HeapsortSimulator />;
 
-      case 16: {
+      case 22: {
         const s = HS16_STEPS[hs16StepIdx] || HS16_STEPS[0];
         const toggleFocus = (group) => setHs16Focus((prev) => (prev === group ? null : group));
         const handleNextHs16Step = () => {
@@ -1375,7 +1807,7 @@ export default function SlideRenderer({ slide, onNextSlide }) {
         );
       }
 
-      case 17: {
+      case 23: {
         const activeNote =
           (HS17C_PYRAMID_LEVELS[hs17PyramidLvl] || HS17C_PYRAMID_LEVELS[3]).note;
         const ramScale = HS17C_RAM_SCALES[hs17RamScale] || HS17C_RAM_SCALES[2];
@@ -1549,7 +1981,7 @@ export default function SlideRenderer({ slide, onNextSlide }) {
         );
       }
 
-      case 18: {
+      case 24: {
         const s = HS17_LC_STEPS[hs17LcIdx] || HS17_LC_STEPS[0];
         return (
           <div className="hs17-grid">
@@ -1754,7 +2186,7 @@ export default function SlideRenderer({ slide, onNextSlide }) {
         );
       }
 
-      case 19:
+      case 25:
         return <SummaryView />;
 
       default:
@@ -1770,7 +2202,7 @@ export default function SlideRenderer({ slide, onNextSlide }) {
           <div className="slide-meta-row">
             <p className="slide-subtitle">{slide.subtitle}</p>
             <span className="slide-kicker">
-              Slide {String(slide.id).padStart(2, '0')} / 19 • {slide.duration}
+              Slide {String(slide.id).padStart(2, '0')} / {SLIDES_DATA.length} • {slide.duration}
             </span>
           </div>
         </header>

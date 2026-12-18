@@ -1,6 +1,6 @@
 # Các Thuật Toán Sắp Xếp Thực Tế: Timsort, Introsort & Heap Sort
 
-Bài thuyết trình tương tác gồm **19 slide** về các thuật toán sắp xếp trong hệ thống Production (**Timsort**, **Introsort**, **Heap Sort**), chạy trực tiếp bằng ES Modules gốc trên trình duyệt mà **không cần cài đặt Node.js hay thư viện ngoài**.
+Bài thuyết trình tương tác gồm **25 slide** về các thuật toán sắp xếp trong hệ thống Production (**Timsort**, **Introsort**, **Heap Sort**), chạy trực tiếp bằng ES Modules gốc trên trình duyệt mà **không cần cài đặt Node.js hay thư viện ngoài**.
 
 ---
 
@@ -56,12 +56,12 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1 -Port 3000 -OpenBrowser
 | `F` | Bật / Tắt chế độ toàn màn hình (Fullscreen) |
 
 ### Phím tắt riêng trong các slide mô phỏng
-- **Slide 4 (Timsort), Slide 10 (Introsort), Slide 15 (Heap Sort):**
+- **Slide 10 (Timsort), Slide 16 (Introsort), Slide 21 (Heap Sort):**
   - `P`: Tự động chạy / Tạm dừng
   - `[` hoặc `,`: Lùi 1 bước
   - `]` hoặc `.`: Tiến 1 bước
-- **Slide 10 (Introsort):** `1` / `2` để chuyển nhanh giữa 2 kịch bản (Tab 1 & Tab 2).
-- **Slide 15 (Heap Sort):** `R` để đặt lại về Bước 0.
+- **Slide 16 (Introsort):** `1` / `2` để chuyển nhanh giữa 2 kịch bản (Tab 1 & Tab 2).
+- **Slide 21 (Heap Sort):** `R` để đặt lại về Bước 0.
 
 ---
 
@@ -74,12 +74,12 @@ sorting-presentation/
 ├── index.html                  # Điểm vào chính của bài thuyết trình
 ├── package.json                # Cấu hình tùy chọn cho Vite / React
 └── src/
-    ├── runtime.js              # Engine trình chiếu & điều khiển DOM 19 slide
+    ├── runtime.js              # Engine trình chiếu & điều khiển DOM 25 slide
     ├── styles.css              # Giao diện & hiệu ứng cho các slide và mô phỏng
-    ├── timsortEngine.js        # Bộ sinh khung hình mô phỏng Timsort (Slide 4)
-    ├── introsortEngine.js      # Dữ liệu kịch bản cây đệ quy Introsort (Slide 10)
-    ├── heapsortEngine.js       # Bộ sinh khung hình Heap Sort đồng bộ (Slide 15)
-    ├── data/slidesData.js      # Nội dung 19 slide, code mẫu & bảng so sánh
+    ├── timsortEngine.js        # Bộ sinh khung hình mô phỏng Timsort (Slide 10)
+    ├── introsortEngine.js      # Dữ liệu kịch bản cây đệ quy Introsort (Slide 16)
+    ├── heapsortEngine.js       # Bộ sinh khung hình Heap Sort đồng bộ (Slide 21)
+    ├── data/slidesData.js      # Nội dung 25 slide, code mẫu & bảng so sánh
     └── components/             # Các component React tương ứng (tùy chọn cho Vite)
 ```
 

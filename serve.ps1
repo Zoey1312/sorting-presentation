@@ -38,12 +38,18 @@ foreach ($p in $Ports) {
 }
 
 if ($listeners.Count -eq 0) {
+    if ($OpenBrowser) {
+        $fallbackPort = $Ports[0]
+        Write-Host "Server dang chay san tren cong $fallbackPort. Dang mo trinh duyet..."
+        cmd /c start "" "http://localhost:$fallbackPort"
+        exit 0
+    }
     throw "No ports could be bound."
 }
 
 if ($OpenBrowser) {
     $firstPort = $listeners[0].Port
-    Start-Process "http://localhost:$firstPort"
+    cmd /c start "" "http://localhost:$firstPort"
 }
 
 function Handle-Client {

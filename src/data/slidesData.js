@@ -1,10 +1,92 @@
 export const CHAPTERS = [
   { id: 'intro', label: 'Mở đầu', range: [1, 2], firstSlide: 1, theme: 'hero' },
-  { id: 'timsort', label: 'Timsort', range: [3, 7], firstSlide: 3, theme: 'timsort' },
-  { id: 'introsort', label: 'Introsort', range: [8, 13], firstSlide: 8, theme: 'introsort' },
-  { id: 'heapsort', label: 'Heap Sort', range: [14, 18], firstSlide: 14, theme: 'heapsort' },
-  { id: 'summary', label: 'Tổng hợp', range: [19, 19], firstSlide: 19, theme: 'summary' },
+  { id: 'timsort', label: 'Timsort', range: [3, 13], firstSlide: 3, theme: 'timsort' },
+  { id: 'introsort', label: 'Introsort', range: [14, 19], firstSlide: 14, theme: 'introsort' },
+  { id: 'heapsort', label: 'Heap Sort', range: [20, 24], firstSlide: 20, theme: 'heapsort' },
+  { id: 'summary', label: 'Tổng hợp', range: [25, 25], firstSlide: 25, theme: 'summary' },
 ];
+
+export const TIMSORT_MECH_CODES = {
+  countRun: `def count_run(arr, start):
+    n = len(arr)
+    if start == n - 1:
+        return 1
+
+    run_end = start + 1
+    if arr[run_end] < arr[start]:
+        # Giảm nghiêm ngặt -> đảo ngược tại chỗ
+        while run_end < n and arr[run_end] < arr[run_end - 1]:
+            run_end += 1
+        arr[start:run_end] = arr[start:run_end][::-1]
+    else:
+        # Tăng dần không nghiêm ngặt
+        while run_end < n and arr[run_end] >= arr[run_end - 1]:
+            run_end += 1
+
+    return run_end - start`,
+  minrunInsertion: `def compute_minrun(n):
+    r = 0
+    while n >= 64:
+        r |= n & 1   # ghi nhận bit lẻ bị đẩy ra
+        n >>= 1
+    return n + r
+
+
+def binary_insertion_sort(arr, left, right, start):
+    for i in range(start, right):
+        val = arr[i]
+        lo, hi = left, i
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if val < arr[mid]:
+                hi = mid
+            else:
+                lo = mid + 1
+        # Dịch phải và chèn val vào đúng vị trí lo
+        arr[lo + 1 : i + 1] = arr[lo : i]
+        arr[lo] = val`,
+  mergeCollapse: `while len(stack) > 1:
+    n = len(stack) - 2
+    if n > 0 and stack[n - 1].len <= stack[n].len + stack[n + 1].len:
+        if stack[n - 1].len < stack[n + 1].len:
+            merge_at(n - 1)   # Gộp A & B
+        else:
+            merge_at(n)       # Gộp B & C
+    elif stack[n].len <= stack[n + 1].len:
+        merge_at(n)           # Gộp B & C
+    else:
+        break`,
+  gallopRight: `def gallop_right(key, arr, start, end):
+    # Tìm vị trí đầu tiên trong arr[start:end] có giá trị > key
+    last_ofs, ofs = 0, 1
+    max_ofs = end - start
+
+    # PHA 1: Nhảy lũy thừa (1, 3, 7, 15, ...)
+    while ofs < max_ofs and arr[start + ofs] <= key:
+        last_ofs = ofs
+        ofs = (ofs << 1) + 1
+    ofs = min(ofs, max_ofs)
+
+    # PHA 2: Tìm kiếm nhị phân trong (last_ofs, ofs]
+    lo = start + last_ofs
+    hi = start + ofs
+    while lo < hi:
+        mid = lo + (hi - lo) // 2
+        if key < arr[mid]:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo - start  # Số phần tử có thể copy nguyên khối`,
+  gallopMerge: `if count_a >= min_gallop:
+    # Nhảy cóc trên Run A với mốc B[j]
+    k = gallop_right(B[j], A, i, len(A))
+    out.extend(A[i : i + k])  # Bulk copy
+    i += k
+    if k < MIN_GALLOP:
+        min_gallop += 1       # Thoát gallop
+    else:
+        min_gallop = max(1, min_gallop - 1)`,
+};
 
 export const TIMSORT_PYTHON_TABS = [
   {
@@ -387,6 +469,66 @@ export const SLIDES_DATA = [
     id: 4,
     chapter: 'timsort',
     theme: 'timsort',
+    title: 'Cơ chế 01 — Natural Runs (Phát hiện đoạn có sẵn)',
+    subtitle: 'Tận dụng trật tự tự nhiên trong dữ liệu thực tế thay vì chia đôi mù quáng như Merge Sort',
+    duration: '1.5 phút',
+    speakerNotes:
+      'Nhấn mạnh điểm tinh tế của Timsort: với đoạn giảm dần phải xét giảm NGHIÊM NGẶT (a[i] < a[i-1]) chứ không dùng <=, vì nếu đảo ngược đoạn có 2 phần tử bằng nhau sẽ phá vỡ tính ổn định (Stable Sort).',
+  },
+  {
+    id: 5,
+    chapter: 'timsort',
+    theme: 'timsort',
+    title: 'Cơ chế 02 — Minrun & Binary Insertion Sort',
+    subtitle: 'Đảm bảo không có run quá ngắn gây tốn chi phí merge, đồng thời giảm số phép so sánh khi chèn',
+    duration: '1.5 phút',
+    speakerNotes:
+      'Giải thích cách tính minrun bằng dịch bit: mục tiêu là để số lượng run (N / minrun) xấp xỉ lũy thừa của 2, giúp cây Merge ở bước sau cân bằng nhất có thể.',
+  },
+  {
+    id: 6,
+    chapter: 'timsort',
+    theme: 'timsort',
+    title: 'Cơ chế 03 — Merge Stack cân bằng (Invariants)',
+    subtitle: 'Duy trì 2 bất biến trên đỉnh stack để giữ chiều cao stack O(log N) và tránh gộp lệch kích thước',
+    duration: '1.5 phút',
+    speakerNotes:
+      'So sánh với dãy Fibonacci: vì độ dài các run trong stack tăng nhanh ít nhất theo Fibonacci, nên ngay cả với mảng hàng tỷ phần tử, stack chỉ cần tối đa ~85 phần tử.',
+  },
+  {
+    id: 7,
+    chapter: 'timsort',
+    theme: 'timsort',
+    title: 'Cơ chế 04 — Galloping Mode: Vấn đề & Kích hoạt',
+    subtitle: 'Khi dữ liệu phân cụm mạnh, so sánh từng cặp 1-1 là lãng phí — hãy nhảy cóc theo lũy thừa!',
+    duration: '2.0 phút',
+    speakerNotes:
+      'Đây là phần ăn điểm nhất của Timsort. Hãy giải thích ví dụ 2 run lệch hẳn dải giá trị, sau đó nêu ngưỡng MIN_GALLOP = 7 và cơ chế tự điều chỉnh (adaptive threshold).',
+  },
+  {
+    id: 8,
+    chapter: 'timsort',
+    theme: 'timsort',
+    title: 'Galloping Mode — Trace trực quan từng bước nhảy',
+    subtitle: 'Tìm vị trí chèn key = 50 trong Run A (16 phần tử) bằng Exponential Search + Binary Search',
+    duration: '2.5 phút',
+    speakerNotes:
+      'Đi chậm qua từng bước trên mảng 16 phần tử: Pha 1 nhảy 2^k - 1 (0, 1, 3, 7, 15) để khoanh vùng (7, 15]. Pha 2 tìm nhị phân trong vùng hẹp tìm ra index 11. Pha 3 copy cả 11 phần tử cùng lúc.',
+  },
+  {
+    id: 9,
+    chapter: 'timsort',
+    theme: 'timsort',
+    title: 'Galloping Mode — Cài đặt Python (gallop_right)',
+    subtitle: 'Mã nguồn rút gọn thể hiện trọn vẹn 2 pha tìm kiếm và cách tích hợp vào vòng lặp merge',
+    duration: '2.0 phút',
+    speakerNotes:
+      'Chỉ rõ 2 pha trong code gallop_right: vòng while đầu tiên là nhân đôi bước nhảy (ofs = ofs*2 + 1), vòng while thứ hai là Binary Search chuẩn trong đoạn (last_ofs, ofs].',
+  },
+  {
+    id: 10,
+    chapter: 'timsort',
+    theme: 'timsort',
     title: 'Timsort — Mô phỏng Biểu đồ Cột Trực Quan',
     subtitle: 'Mảng đầu vào A = [3, 5, 7, 2, 4, 6, 9, 1, 8, 10] với tham số minrun = 4',
     duration: '1.5 phút',
@@ -394,7 +536,7 @@ export const SLIDES_DATA = [
       'Hãy bấm nút "Tự động chạy" hoặc "Bước tiếp" để quan sát trực quan thuật toán Timsort trên biểu đồ cột với tham số minrun = 4. Trình mô phỏng tái hiện chi tiết từng khung hình: (1) Phát hiện Natural Runs tăng/giảm tự nhiên (nếu giảm thì đảo ngược tại chỗ); (2) Mở rộng các run ngắn hơn minrun = 4 bằng Insertion Sort từng bước chèn/dịch; (3) Trộn các run theo bất biến Run Stack (mergeCollapse) bằng hai con trỏ. Bạn cũng có thể kéo thanh tốc độ hoặc bấm "Mảng ngẫu nhiên" để thử nghiệm dữ liệu mới.',
   },
   {
-    id: 5,
+    id: 11,
     chapter: 'timsort',
     theme: 'timsort',
     title: 'Timsort — Cài đặt bằng Python (Python Implementation)',
@@ -404,7 +546,7 @@ export const SLIDES_DATA = [
       'Đây là mã nguồn Python 3+ cài đặt 3 hàm cốt lõi: tim_sort() quét run tự nhiên và gộp theo cặp từng lượt; insertion_sort() sắp xếp đoạn đóng [left, right] sử dụng điều kiện arr[j] > key (thay vì >=) để bảo toàn tính ổn định; và merge() dùng mảng đệm temp với điều kiện arr[i] <= arr[j] nhằm ưu tiên phần tử run trái khi bằng khóa. Lưu ý đây là mô hình giảng dạy (MIN_RUN = 4), bản sản xuất trong CPython (Objects/listobject.c) có thêm đảo run giảm dần, bất biến merge stack và galloping mode.',
   },
   {
-    id: 6,
+    id: 12,
     chapter: 'timsort',
     theme: 'timsort',
     title: 'Timsort — Độ phức tạp Thời gian & Không gian',
@@ -414,7 +556,7 @@ export const SLIDES_DATA = [
       'Về thời gian: Best Case đạt O(n) khi mảng đã tăng dần sẵn (chỉ quét 1 lượt phát hiện 1 run duy nhất, không merge). Average Case và Worst Case đều khóa chặt ở O(n log n) nhờ cơ chế quản lý kích thước run. Về không gian: Tốn O(n) bộ nhớ phụ cho vùng đệm tạm khi merge và run stack. Trong Java, mảng kiểu nguyên thủy dùng Dual-Pivot Quicksort để tiết kiệm RAM, còn Python list và mảng đối tượng Java (Object[]) dùng Timsort vì tính ổn định là tối quan trọng.',
   },
   {
-    id: 7,
+    id: 13,
     chapter: 'timsort',
     theme: 'timsort',
     title: 'Timsort — Bài toán Ứng dụng Thực tế',
@@ -424,7 +566,7 @@ export const SLIDES_DATA = [
       'Timsort là mặc định trong Python (list.sort(), sorted()), Java (Arrays.sort(Object[]), Collections.sort()), Android và V8 JS Engine. Một bài toán thực tế điển hình là tổng hợp Server Logs từ nhiều máy chủ bị lệch nhẹ timestamp do độ trễ mạng: dữ liệu gồm nhiều run gần tăng dần, gọi logs.sort(key=lambda entry: entry.timestamp) trong Python vừa nhanh vừa giữ nguyên thứ tự các log trùng timestamp. Tư tưởng tận dụng run đã sắp xếp cũng liên hệ trực tiếp tới LeetCode 88 (Merge Sorted Array) dùng 2 con trỏ trong O(m + n).',
   },
   {
-    id: 8,
+    id: 14,
     chapter: 'introsort',
     theme: 'introsort',
     title: 'Introsort — Mục tiêu cốt lõi & 3 Trụ cột',
@@ -434,7 +576,7 @@ export const SLIDES_DATA = [
       'Chào thầy/cô và các bạn, tiếp theo là thuật toán Introsort (Introspective Sort) do David Musser tạo ra năm 1997 để bảo vệ std::sort của C++ STL. Mục tiêu của Introsort là vừa nhanh như Quicksort ở trung bình, vừa khóa chặt thời gian xấu nhất ở O(n log n). Tại sao cần kết hợp 3 thuật toán? Vì chỉ dùng Quicksort dễ suy biến O(n²) và tràn stack; chỉ dùng Heapsort bị Cache Miss chậm hơn 2–3 lần; không có Insertion Sort sẽ lãng phí tới 75% số lời gọi hàm đệ quy ở các đoạn 1–2 phần tử.',
   },
   {
-    id: 9,
+    id: 15,
     chapter: 'introsort',
     theme: 'introsort',
     title: 'Introsort — Nguyên lý điều phối & Lưu đồ hoạt động',
@@ -444,7 +586,7 @@ export const SLIDES_DATA = [
       'Lưu đồ thể hiện chính xác logic của _introsort_util: Ở gốc khởi tạo depth_limit = 2 * floor(log2(n)). Tại mỗi nhánh: Bước 1 kiểm tra đoạn nhỏ size <= 16 -> Đúng chạy Insertion Sort (Khối Xanh lá) và return. Bước 2 kiểm tra ngân sách độ sâu depth_limit == 0 -> Đúng kích hoạt Heapsort tại chỗ cho đoạn [low..high] (Khối Tím) và return. Bước 3 nếu cả hai đều sai, chọn chốt Median-of-Three, đệ quy nửa phải [p+1..high] và khử đệ quy đuôi cho nửa trái [low..p-1] với depth_limit - 1.',
   },
   {
-    id: 10,
+    id: 16,
     chapter: 'introsort',
     theme: 'introsort',
     title: 'Introsort — Cây đệ quy & Thước đo Depth',
@@ -454,7 +596,7 @@ export const SLIDES_DATA = [
       'Ở Slide này có 2 Tab tương tác kèm Cây đệ quy và Thước đo Depth trực quan. Tab 1 minh họa Trường hợp chuẩn (threshold = 3, depth = 6): mảng lướt qua các lần phân hoạch Pivot và Insertion Sort ở các nhánh nhỏ mà chưa chạm ngưỡng depth = 0. Tab 2 chủ động đặt threshold = 2 và depth = 1: khi nửa trái [0..5] chạm vạch đỏ depth = 0, Introsort lập tức kích hoạt Heapsort kèm mô phỏng cây nhị phân Max-Heap bên phải để chặn nguy cơ O(n²). Bạn có thể bấm "Tự động chạy", kéo thanh tốc độ 0.5x–2.5x hoặc bấm trực tiếp vào bất kỳ node nào trên cây đệ quy để nhảy tới bước đó.',
   },
   {
-    id: 11,
+    id: 17,
     chapter: 'introsort',
     theme: 'introsort',
     title: 'Introsort — Cài đặt Python & Kỹ thuật Offset Heapsort',
@@ -464,7 +606,7 @@ export const SLIDES_DATA = [
       'Hàm _introsort_util bên trái thể hiện rõ 3 nhánh rẽ cùng kỹ thuật khử đệ quy đuôi (high = p - 1) cho nửa trái. Điểm kỹ thuật đắt giá nằm ở cột phải: để vun đống trên đoạn con [low..high] mà tuyệt đối không dùng list slicing (arr[a:b]) vốn tốn O(n) bộ nhớ, ta đặt offset = low. Nút cha là low + i, con trái low + 2*i + 1, con phải low + 2*i + 2, đảm bảo thao tác hoán đổi tốn đúng O(1) bộ nhớ phụ.',
   },
   {
-    id: 12,
+    id: 18,
     chapter: 'introsort',
     theme: 'introsort',
     title: 'Introsort — Chứng minh Độ phức tạp Thời gian & Không gian',
@@ -474,7 +616,7 @@ export const SLIDES_DATA = [
       'Ngay cả khi gặp chuỗi khắc tinh Median-of-3 Killer: (1) Giai đoạn Quicksort chạy tối đa 2*floor(log2(n)) mức nên tốn <= O(n log n); (2) Giai đoạn Heapsort xử lý các đoạn rời nhau có tổng kích thước <= n nên tổng thời gian <= O(n log n); (3) Giai đoạn Insertion Sort trên các đoạn <= 16 tốn O(n). Cộng lại tổng thời gian luôn khóa chặt ở Θ(n log n)! Về không gian: biến cục bộ là Θ(1), ngăn xếp đệ quy khóa cứng tối đa 2*floor(log2(n)) + 1 khung hàm => Θ(log n), chống tràn Stack tuyệt đối.',
   },
   {
-    id: 13,
+    id: 19,
     chapter: 'introsort',
     theme: 'introsort',
     title: 'Introsort — Bài toán Ứng dụng Thực tế & LeetCode 912',
@@ -484,7 +626,7 @@ export const SLIDES_DATA = [
       'Introsort tỏa sáng khi sắp xếp hàng triệu sản phẩm theo "Giá từ thấp đến cao" trên sàn TMĐT với tốc độ phản hồi tức thì. Trong phân tích Request Logs (tìm P50, P90 latency), vì Introsort không ổn định (Unstable), kỹ sư xử lý bằng cách đóng gói khóa tuple (latency_ms, arrival_seq) để giữ thứ tự đến trước. Ngoài ra, trên LeetCode 912 (Sort an Array), Introsort vượt qua toàn bộ test case anti-Quicksort khắc nghiệt trong thời gian O(n log n).',
   },
   {
-    id: 14,
+    id: 20,
     chapter: 'heapsort',
     theme: 'heapsort',
     title: 'Heap Sort — Bài toán & Ý tưởng cốt lõi (Binary Heap)',
@@ -494,7 +636,7 @@ export const SLIDES_DATA = [
       'Tiếp theo, mình xin trình bày về Heap Sort (Sắp xếp vun đống). Bài toán đặt ra là sắp xếp mảng n phần tử tăng dần với một ràng buộc khắc nghiệt hơn Merge Sort và QuickSort: phải sắp xếp ngay tại chỗ (In-place) với bộ nhớ phụ O(1) mà vẫn đảm bảo thời gian O(n log n) ngay cả trong trường hợp xấu nhất. Ý tưởng cốt lõi của Heap Sort là nhìn mảng 1 chiều dưới góc độ một Cây nhị phân hoàn chỉnh (Binary Heap) thông qua công thức chỉ số: nút cha ở vị trí i sẽ có con trái là 2i + 1 và con phải là 2i + 2. Thuật toán gồm 2 bước: Bước 1 là Build Max-Heap để đẩy phần tử lớn nhất lên đỉnh gốc arr[0]. Bước 2 là liên tục hoán đổi đỉnh gốc này về cuối mảng, khóa nó lại, rồi vun lại phần cây còn lại để tìm phần tử lớn tiếp theo.',
   },
   {
-    id: 15,
+    id: 21,
     chapter: 'heapsort',
     theme: 'heapsort',
     title: "Heap Sort — Cây nhị phân 'co lại' & Vách ngăn mảng động",
@@ -504,7 +646,7 @@ export const SLIDES_DATA = [
       'Hãy bấm "Tự động chạy" hoặc "Bước tiếp" để theo dõi đồng bộ Cây nhị phân co lại và Mảng 1 chiều có vách ngăn trượt! Pha 1 (Build Max-Heap) liên kết nút cha i với con 2i+1 / 2i+2 bằng vòng cung công thức, đẩy giá trị lớn nhất lên gốc arr[0]. Pha 2 (Rút gốc & Vun lại) liên tục đổi gốc về cuối vùng Heap, khóa nút (thu nhỏ trên cây + ngắt nét đứt cạnh nối), đồng thời trượt vách ngăn xanh-vàng lùi sang trái. Bạn có thể chuyển sang "Ngẫu nhiên (7 phần tử)" để quan sát cây 3 tầng đầy đủ, kéo thanh tốc độ hoặc rê chuột lên từng nút để soi đồng bộ trên mảng.',
   },
   {
-    id: 16,
+    id: 22,
     chapter: 'heapsort',
     theme: 'heapsort',
     title: 'Heap Sort — Cài đặt Python (Khử Đệ Quy Chuẩn O(1) RAM)',
@@ -514,7 +656,7 @@ export const SLIDES_DATA = [
       'Đây là mã nguồn cài đặt bằng Python. Bạn có thể bấm vào từng thẻ bên phải hoặc bấm phím 1, 2, 3 để spotlight từng khối logic và bấm "Bước tiếp theo" ở thanh Console dưới cùng. Điểm ăn tiền nhất nằm ở hàm sift_down (Phím 1): thay vì gọi đệ quy, vòng lặp while True trượt trực tiếp từ nút cha xuống nút con, đạt chuẩn O(1) RAM phụ tuyệt đối và triệt tiêu hoàn toàn nguy cơ Stack Overflow. Vòng lặp 1 (Phím 2) chạy ngược từ n // 2 - 1 về 0 để Build Max-Heap trong O(n). Vòng lặp 2 (Phím 3) liên tục hoán đổi đỉnh arr[0] về cuối mảng arr[i] và gọi sift_down để khôi phục Max-Heap.',
   },
   {
-    id: 17,
+    id: 23,
     chapter: 'heapsort',
     theme: 'heapsort',
     title: 'Heap Sort — Độ phức tạp Thời gian & Không gian',
@@ -524,7 +666,7 @@ export const SLIDES_DATA = [
       'Về độ phức tạp thời gian: Bước Build Heap đầu tiên chỉ mất thời gian tuyến tính O(n), còn bước rút n phần tử mỗi lần tốn log n, nên tổng thời gian của cả Best, Average và Worst Case với dữ liệu phân biệt luôn là O(n log n). Tình huống tạo ra Worst Case (nhiều phép hoán đổi nhất) là khi mỗi lần ta đổi phần tử ở đáy lên đỉnh, nó luôn nhỏ hơn các con và phải trượt một mạch hết chiều cao log2(n) xuống tận lá. Ngược lại, Best Case đặc biệt đạt tới Ω(n) xảy ra khi toàn bộ phần tử trong mảng bằng nhau (như [5, 5, 5, 5]), vì hàm sift_down thoát ngay ở dòng break đầu tiên. Về không gian: chỉ dùng đúng O(1) bộ nhớ phụ.',
   },
   {
-    id: 18,
+    id: 24,
     chapter: 'heapsort',
     theme: 'heapsort',
     title: 'Heap Sort — Ứng dụng Thực tế (Linux Kernel) & LeetCode 215',
@@ -534,7 +676,7 @@ export const SLIDES_DATA = [
       'Vậy tại sao Heap Sort lại sống khỏe trong các hệ thống lõi? Thứ nhất là trong Hệ thống nhúng và nhân Linux Kernel (file lib/sort.c): Kernel Stack chỉ vỏn vẹn 8 KB – 16 KB. Bấm phím D để mô phỏng kịch bản DoS O(n²): nếu dùng QuickSort đệ quy sâu sẽ vượt ngưỡng 16 KB gây Kernel Panic ngay lập tức, trong khi Heap Sort dùng O(1) RAM nên hoàn toàn miễn nhiễm. Thứ hai là nền tảng cho Hàng đợi ưu tiên (Priority Queue) giải quyết bài toán Top-K như LeetCode 215: bấm phím K để chạy từng bước Hộp Min-Heap k = 2 phần tử với đỉnh min_heap[0] đóng vai trò "người gác cổng", giúp đạt thời gian O(n log k) thay vì sort cả mảng O(n log n).',
   },
   {
-    id: 19,
+    id: 25,
     chapter: 'summary',
     theme: 'summary',
     title: 'Bảng Tổng hợp So sánh Toàn diện',

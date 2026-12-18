@@ -1,6 +1,7 @@
 import {
   CHAPTERS,
   SLIDES_DATA,
+  TIMSORT_MECH_CODES,
   TIMSORT_PYTHON_TABS,
   INTROSORT_PYTHON_CODE,
   INTROSORT_OFFSET_CODE,
@@ -163,7 +164,7 @@ function renderSlide1() {
       <div class="bento-card bento-card-accent bento-card-auto col-12 bento-item" style="--stagger:0">
         <div class="flex-row justify-between flex-wrap gap-2">
           <span class="badge-pill badge-blue">Môn học: Cấu trúc dữ liệu và Giải thuật</span>
-          <span class="bento-caption">Slide 01 / 19 • 0.5 phút</span>
+          <span class="bento-caption">Slide 01 / ${SLIDES_DATA.length} • 0.5 phút</span>
         </div>
         <h1 class="hero-title mt-3">
           KHOẢNG CÁCH GIỮA SÁCH GIÁO KHOA VÀ HỆ THỐNG THỰC TẾ
@@ -346,7 +347,7 @@ function renderSlide3() {
 
       <div class="col-7 h-full min-h-0">
         <div class="bento-subgrid-2">
-          <div class="bento-card bento-item" style="--stagger:3">
+          <div class="bento-card bento-item tm-card-link" style="--stagger:3" data-action="jump-slide" data-slide="3" title="Mở chi tiết Cơ chế 01 (Slide 04)">
             <span class="badge-pill badge-mint">Cơ chế 01</span>
             <h3 class="bento-title mt-2">Natural Runs</h3>
             <p class="bento-body mt-2">
@@ -354,7 +355,7 @@ function renderSlide3() {
             </p>
           </div>
 
-          <div class="bento-card bento-item" style="--stagger:4">
+          <div class="bento-card bento-item tm-card-link" style="--stagger:4" data-action="jump-slide" data-slide="4" title="Mở chi tiết Cơ chế 02 (Slide 05)">
             <span class="badge-pill badge-blue">Cơ chế 02</span>
             <h3 class="bento-title mt-2">Minrun &amp; Binary Insertion</h3>
             <p class="bento-body mt-2">
@@ -362,7 +363,7 @@ function renderSlide3() {
             </p>
           </div>
 
-          <div class="bento-card bento-item" style="--stagger:5">
+          <div class="bento-card bento-item tm-card-link" style="--stagger:5" data-action="jump-slide" data-slide="5" title="Mở chi tiết Cơ chế 03 (Slide 06)">
             <span class="badge-pill badge-blue">Cơ chế 03</span>
             <h3 class="bento-title mt-2">Merge Stack cân bằng</h3>
             <p class="bento-body mt-2">
@@ -370,13 +371,342 @@ function renderSlide3() {
             </p>
           </div>
 
-          <div class="bento-card bento-item" style="--stagger:6">
+          <div class="bento-card bento-item tm-card-link" style="--stagger:6" data-action="jump-slide" data-slide="6" title="Mở chi tiết Cơ chế 04 (Slide 07)">
             <span class="badge-pill badge-amber">Cơ chế 04</span>
             <h3 class="bento-title mt-2">Galloping Mode</h3>
             <p class="bento-body mt-2">
               Khi một run liên tục thắng lúc merge, nhảy bước lũy thừa rồi tìm nhị phân để chép cả cụm phần tử cùng lúc.
             </p>
           </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSlideTimMech1() {
+  return `
+    <div class="bento-grid flex-1 min-h-0">
+      <div class="bento-col col-6">
+        <div class="bento-card flex-1 bento-item" style="--stagger:0">
+          <div class="flex-row justify-between items-center gap-2">
+            <span class="badge-pill badge-mint">Minh họa trực quan</span>
+            <span class="bento-caption mono">Quét 1 lượt O(n)</span>
+          </div>
+          <h3 class="bento-title mt-2">Quét mảng tách thành các Run</h3>
+          <p class="bento-body mt-2">
+            Input: <code>[2, 5, 8, 12, 9, 6, 3, 7, 10]</code>
+          </p>
+
+          <p class="bento-body mt-3">
+            <strong>Run 1 (Tăng dần):</strong> <code>a[i] &gt;= a[i-1]</code> → giữ nguyên
+          </p>
+          <div class="tm-array-row">
+            <div class="tm-cell asc">2</div>
+            <div class="tm-cell asc">5</div>
+            <div class="tm-cell asc">8</div>
+            <div class="tm-cell asc">12</div>
+            <div class="tm-cell dim">9</div>
+            <div class="tm-cell dim">6</div>
+            <div class="tm-cell dim">3</div>
+          </div>
+
+          <p class="bento-body mt-3">
+            <strong>Run 2 (Giảm nghiêm ngặt):</strong> <code>a[i] &lt; a[i-1]</code> → đảo ngược tại chỗ
+          </p>
+          <div class="tm-array-row">
+            <div class="tm-cell desc">9</div>
+            <div class="tm-cell desc">6</div>
+            <div class="tm-cell desc">3</div>
+            <span class="tm-arrow">⟶ reverse() ⟶</span>
+            <div class="tm-cell asc">3</div>
+            <div class="tm-cell asc">6</div>
+            <div class="tm-cell asc">9</div>
+          </div>
+        </div>
+
+        <div class="bento-card bento-card-accent bento-card-auto bento-item" style="--stagger:1">
+          <span class="badge-pill badge-rose">Bảo toàn tính ổn định</span>
+          <div class="tm-callout mt-2">
+            <strong>Tại sao phải giảm nghiêm ngặt (<code>&lt;</code>)?</strong><br/>
+            Nếu mảng có <code>[5a, 5b]</code> mà đem đảo thành <code>[5b, 5a]</code> thì thuật toán sẽ phá vỡ <strong>Stable Sort</strong>!
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 h-full min-h-0">
+        ${renderCodeWindow('count_run.py', 'python', TIMSORT_MECH_CODES.countRun, 2)}
+      </div>
+    </div>
+  `;
+}
+
+function renderSlideTimMech2() {
+  return `
+    <div class="bento-grid flex-1 min-h-0">
+      <div class="bento-col col-6">
+        <div class="bento-card bento-card-accent flex-1 bento-item" style="--stagger:0">
+          <div class="flex-row justify-between items-center gap-2">
+            <span class="badge-pill badge-mint">Tham số cốt lõi</span>
+            <span class="bento-caption mono">Tính bằng dịch bit từ N</span>
+          </div>
+          <div class="hero-stat-accent mt-2">minrun = 32–64</div>
+          <ul class="tm-list">
+            <li>Chọn <code>minrun</code> sao cho <code>N / minrun</code> bằng hoặc hơi nhỏ hơn một <strong>lũy thừa của 2</strong>.</li>
+            <li>Nếu <code>len(run) &lt; minrun</code>, kéo dài run cho đủ <code>minrun</code> bằng <strong>Binary Insertion Sort</strong>.</li>
+            <li><strong>Ưu điểm:</strong> Tìm vị trí chèn chỉ mất <code>O(log k)</code> phép so sánh (rất quan trọng trong Python khi so sánh object đắt).</li>
+          </ul>
+        </div>
+
+        <div class="bento-card bento-card-auto bento-item" style="--stagger:1">
+          <span class="badge-pill badge-amber">Ví dụ (minrun = 4)</span>
+          <h3 class="bento-title mt-2">Mở rộng Run ngắn</h3>
+          <p class="bento-body mt-1">
+            Run hiện có <code>[3, 6, 9]</code> (độ dài 3 &lt; 4), phần tử kế tiếp là <code>5</code>:
+          </p>
+          <div class="tm-array-row">
+            <div class="tm-cell asc">3</div>
+            <div class="tm-cell asc">6</div>
+            <div class="tm-cell asc">9</div>
+            <div class="tm-cell desc">5<small>chèn</small></div>
+            <span class="tm-arrow purple">⟶ Binary Insert ⟶</span>
+            <div class="tm-cell asc">3</div>
+            <div class="tm-cell hit">5</div>
+            <div class="tm-cell asc">6</div>
+            <div class="tm-cell asc">9</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 h-full min-h-0">
+        ${renderCodeWindow('minrun_binary_insertion.py', 'python', TIMSORT_MECH_CODES.minrunInsertion, 2)}
+      </div>
+    </div>
+  `;
+}
+
+function renderSlideTimMech3() {
+  return `
+    <div class="bento-grid flex-1 min-h-0">
+      <div class="bento-col col-5">
+        <div class="bento-card flex-1 bento-item" style="--stagger:0">
+          <span class="badge-pill badge-mint">2 Bất biến trên đỉnh Stack</span>
+          <h3 class="bento-title mt-2">Gọi 3 run trên cùng là A, B, C</h3>
+
+          <div class="tm-stack-list">
+            <div class="tm-stack-row tm-stack-pink" style="--bar-w:30%">
+              <span>Top (C)</span>
+              <span>len = 15</span>
+            </div>
+            <div class="tm-stack-row tm-stack-purple" style="--bar-w:50%">
+              <span>Middle (B)</span>
+              <span>len = 25</span>
+            </div>
+            <div class="tm-stack-row tm-stack-orange" style="--bar-w:100%">
+              <span>Lower (A)</span>
+              <span>len = 50</span>
+            </div>
+          </div>
+
+          <div class="tm-callout mt-3">
+            <strong>Điều kiện bắt buộc luôn đúng:</strong><br/>
+            1. <code>|A| &gt; |B| + |C|</code> &nbsp;(50 &gt; 25 + 15 ✓)<br/>
+            2. <code>|B| &gt; |C|</code> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(25 &gt; 15 ✓)
+          </div>
+
+          <p class="bento-body mt-3">
+            Độ dài tăng tối thiểu theo <strong>dãy Fibonacci</strong> ⇒ chiều cao stack tối đa luôn là <code>O(log N)</code> (~85 phần tử ngay cả với mảng hàng tỷ phần tử).
+          </p>
+        </div>
+      </div>
+
+      <div class="bento-col col-7">
+        <div class="bento-card bento-card-auto bento-item" style="--stagger:1">
+          <span class="badge-pill badge-purple">Quy tắc xử lý khi vi phạm</span>
+          <h3 class="bento-title mt-2">Merge cân bằng thay vì Merge tham lam</h3>
+          <ul class="tm-list">
+            <li>Nếu <code>|A| &lt;= |B| + |C|</code>: gộp <strong>B</strong> với run <strong>nhỏ hơn</strong> trong 2 run lân cận <code>min(A, C)</code>.</li>
+            <li>Nếu <code>|B| &lt;= |C|</code>: gộp trực tiếp <strong>B</strong> với <strong>C</strong>.</li>
+            <li>Lặp lại kiểm tra cho tới khi cả 2 bất biến được khôi phục hoàn toàn.</li>
+          </ul>
+        </div>
+
+        ${renderCodeWindow('merge_collapse.py', 'python', TIMSORT_MECH_CODES.mergeCollapse, 2)}
+      </div>
+    </div>
+  `;
+}
+
+function renderSlideTimMech4() {
+  return `
+    <div class="bento-grid flex-1 min-h-0">
+      <div class="col-6 h-full min-h-0">
+        <div class="bento-card bento-item" style="--stagger:0">
+          <span class="badge-pill badge-amber">Nút thắt của Merge thông thường</span>
+          <h3 class="bento-title mt-2">So sánh 1-1 bị chậm khi nào?</h3>
+          <p class="bento-body mt-1">Giả sử ta cần merge 2 run có dải giá trị tách biệt:</p>
+
+          <div class="tm-array-row mt-3">
+            <span class="tm-run-label">Run A:</span>
+            <div class="tm-cell asc">1</div>
+            <div class="tm-cell asc">2</div>
+            <div class="tm-cell asc">3</div>
+            <div class="tm-cell dim">...</div>
+            <div class="tm-cell asc">999</div>
+            <div class="tm-cell asc">1000</div>
+          </div>
+
+          <div class="tm-array-row mt-2">
+            <span class="tm-run-label">Run B:</span>
+            <div class="tm-cell desc">5000</div>
+            <div class="tm-cell desc">5001</div>
+            <div class="tm-cell desc">5002</div>
+          </div>
+
+          <ul class="tm-list mt-3">
+            <li><strong>Merge thường:</strong> So sánh <code>1&lt;5000</code>, <code>2&lt;5000</code>, ..., <code>1000&lt;5000</code> → tốn <strong>1000 phép so sánh</strong>!</li>
+            <li><strong>Galloping Mode:</strong> Nhận ra Run A thắng liên tiếp → tìm nhanh vị trí chèn <code>5000</code> trong Run A chỉ với <strong>~10 phép so sánh</strong> rồi copy cả khối!</li>
+          </ul>
+
+          <div class="tm-callout orange mt-auto">
+            Giảm số phép so sánh từ tuyến tính <code>O(k)</code> xuống logarit <code>O(log k)</code> khi dữ liệu phân cụm mạnh.
+          </div>
+        </div>
+      </div>
+
+      <div class="bento-col col-6">
+        <div class="bento-card bento-card-accent flex-1 bento-item" style="--stagger:1">
+          <div class="flex-row justify-between items-center gap-2">
+            <span class="badge-pill badge-mint">Ngưỡng kích hoạt</span>
+            <span class="bento-caption mono">CPython Default</span>
+          </div>
+          <div class="hero-stat mt-2" style="background:linear-gradient(135deg,#EA580C,#F97316);-webkit-background-clip:text;background-clip:text;">
+            MIN_GALLOP = 7
+          </div>
+          <ul class="tm-list">
+            <li>Bắt đầu ở chế độ <strong>One-pair-at-a-time</strong> (merge từng cặp 1-1).</li>
+            <li>Đếm số lần thắng liên tiếp của mỗi bên: <code>count_a</code>, <code>count_b</code>.</li>
+            <li>Khi 1 run thắng liên tiếp <strong>7 lần</strong> → chuyển sang <strong>Galloping Mode</strong>!</li>
+          </ul>
+        </div>
+
+        <div class="bento-card flex-1 bento-item" style="--stagger:2; border-color:rgba(124,58,237,0.32);">
+          <span class="badge-pill badge-purple">Tự thích nghi (Adaptive)</span>
+          <h3 class="bento-title mt-2">Không bị chậm trên dữ liệu ngẫu nhiên</h3>
+          <ul class="tm-list">
+            <li>Nếu bước nhảy gallop chép được <code>&gt;= 7</code> phần tử → giảm <code>min_gallop -= 1</code> (dễ gallop hơn ở lượt kế tiếp).</li>
+            <li>Nếu chép được <code>&lt; 7</code> phần tử → thoát về merge 1-1 và tăng <code>min_gallop += 1</code> để tránh nhảy vô ích.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSlideTimGallopTrace() {
+  const cells = [
+    { val: 2, idx: 0, cls: 'hit in-bulk' },
+    { val: 5, idx: 1, cls: 'hit in-bulk' },
+    { val: 8, idx: 2, cls: 'in-bulk' },
+    { val: 12, idx: 3, cls: 'hit in-bulk' },
+    { val: 15, idx: 4, cls: 'in-bulk' },
+    { val: 19, idx: 5, cls: 'in-bulk' },
+    { val: 24, idx: 6, cls: 'in-bulk' },
+    { val: 28, idx: 7, cls: 'hit in-bulk' },
+    { val: 31, idx: 8, cls: 'in-bulk' },
+    { val: 37, idx: 9, cls: 'in-bulk' },
+    { val: 44, idx: 10, cls: 'in-bulk' },
+    { val: 52, idx: 11, cls: 'desc' },
+    { val: 55, idx: 12, cls: '' },
+    { val: 60, idx: 13, cls: '' },
+    { val: 62, idx: 14, cls: '' },
+    { val: 64, idx: 15, cls: 'desc' },
+  ];
+
+  return `
+    <div class="bento-grid bento-grid-auto">
+      <div class="bento-card bento-card-auto col-12 bento-item" style="--stagger:0">
+        <div class="flex-row justify-between items-center flex-wrap gap-2">
+          <span class="badge-pill badge-amber">Bài toán minh họa • key = B[0] = 50</span>
+          <div class="tm-legend">
+            <span class="tm-legend-item"><span class="tm-legend-dot purple"></span>Bước nhảy 2^k - 1</span>
+            <span class="tm-legend-item"><span class="tm-legend-dot orange"></span>Mốc &ge; 50 (Dừng / Kết quả)</span>
+            <span class="tm-legend-item"><span class="tm-legend-dot pink"></span>Gạch hồng dưới: Cụm Bulk Copy A[0..10]</span>
+          </div>
+        </div>
+        <p class="bento-body mt-2">
+          Run A thắng liên tiếp 7 lần. Ta cần biết có bao nhiêu phần tử đầu của <strong>Run A</strong> nhỏ hơn <code>key = B[0] = 50</code>:
+        </p>
+        <div class="tm-array-grid-16">
+          ${cells
+            .map(
+              (c) => `
+            <div class="tm-cell ${c.cls}">${c.val}<small>i=${c.idx}</small></div>
+          `
+            )
+            .join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-grid flex-1 min-h-0">
+      <div class="bento-card col-4 bento-item" style="--stagger:1; border-color:rgba(124,58,237,0.30);">
+        <span class="badge-pill badge-purple">Pha 1: Nhảy lũy thừa</span>
+        <h3 class="bento-title mt-2">Bước nhảy <code>2^k - 1</code></h3>
+        <ul class="tm-list">
+          <li><code>i = 0</code>: A[0] = 2 &lt; 50</li>
+          <li><code>i = 1</code>: A[1] = 5 &lt; 50</li>
+          <li><code>i = 3</code>: A[3] = 12 &lt; 50</li>
+          <li><code>i = 7</code>: A[7] = 28 &lt; 50</li>
+          <li><code>i = 15</code>: A[15] = 64 <strong>&ge; 50 (Dừng!)</strong></li>
+        </ul>
+        <div class="tm-callout purple mt-auto">⇒ Khoanh vùng: <code>(7, 15]</code></div>
+      </div>
+
+      <div class="bento-card col-4 bento-item" style="--stagger:2; border-color:rgba(219,39,119,0.30);">
+        <span class="badge-pill badge-mint">Pha 2: Tìm nhị phân</span>
+        <h3 class="bento-title mt-2">Thu hẹp trong <code>(7, 15]</code></h3>
+        <ul class="tm-list">
+          <li><code>mid = 11</code>: A[11] = 52 &ge; 50 → <code>hi = 11</code></li>
+          <li><code>mid = 9</code>: A[9] = 37 &lt; 50 → <code>lo = 10</code></li>
+          <li><code>mid = 10</code>: A[10] = 44 &lt; 50 → <code>lo = 11</code></li>
+        </ul>
+        <div class="tm-callout mt-auto">⇒ Kết quả: <strong>index = 11</strong> (chính xác 11 phần tử nhỏ hơn 50)</div>
+      </div>
+
+      <div class="bento-card bento-card-accent col-4 bento-item" style="--stagger:3">
+        <span class="badge-pill badge-amber">Pha 3: Bulk Copy</span>
+        <h3 class="bento-title mt-2">Chép cả cụm 11 phần tử</h3>
+        <p class="bento-body mt-2">
+          Copy nguyên khối <code>A[0..10]</code> vào mảng đích trong <strong>1 thao tác bộ nhớ</strong> (<code>memcpy</code> / slice), sau đó đặt <code>50</code> vào ngay sau!
+        </p>
+        <div class="tm-callout orange mt-auto">
+          <strong>Độ phức tạp:</strong> Chỉ tốn <code>O(log k)</code> phép so sánh thay vì <code>O(k)</code>!
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSlideTimGallopCode() {
+  return `
+    <div class="bento-grid flex-1 min-h-0">
+      <div class="col-7 h-full min-h-0">
+        ${renderCodeWindow('gallop_right.py', 'python', TIMSORT_MECH_CODES.gallopRight, 0)}
+      </div>
+
+      <div class="bento-col col-5">
+        <div class="flex-1 min-h-0 flex flex-col">
+          ${renderCodeWindow('merge_gallop_loop.py', 'python', TIMSORT_MECH_CODES.gallopMerge, 1)}
+        </div>
+
+        <div class="bento-card bento-card-accent bento-card-auto bento-item" style="--stagger:2">
+          <span class="badge-pill badge-mint">Tổng kết hiệu năng Timsort</span>
+          <ul class="tm-list">
+            <li><strong>Best case:</strong> <code>O(N)</code> (mảng đã hoặc gần có thứ tự)</li>
+            <li><strong>Avg / Worst case:</strong> <code>O(N log N)</code></li>
+            <li><strong>Tính chất:</strong> <strong>Stable</strong>, mặc định trong Python &amp; Java Objects.</li>
+          </ul>
         </div>
       </div>
     </div>
@@ -626,7 +956,7 @@ function updateTimsortDOM(recreateBars = false) {
   if (nextBtn) nextBtn.disabled = state.timsortStep >= state.timsortFrames.length - 1;
 
   const subtitleEl = document.querySelector('.slide-subtitle');
-  if (subtitleEl && SLIDES_DATA[state.slideIndex]?.id === 4) {
+  if (subtitleEl && SLIDES_DATA[state.slideIndex]?.id === 10) {
     subtitleEl.textContent = getTimsortHeaderSubtitle();
   }
 
@@ -1806,7 +2136,7 @@ function updateIntroHeapPanel(scenario, stepData) {
     const ms = Math.round(620 / state.introSpeed) + 40;
     state.introHeapSyncTimer = setTimeout(() => {
       state.introHeapSyncTimer = null;
-      if (SLIDES_DATA[state.slideIndex]?.id === 10 && state.introTab === 'tab2') {
+      if (SLIDES_DATA[state.slideIndex]?.id === 16 && state.introTab === 'tab2') {
         rebuildIntroSvgEdges(getIntroScenario());
       }
     }, ms);
@@ -1929,7 +2259,7 @@ function mountIntrosortSlide() {
     state.introResizeObserver = new ResizeObserver(() => {
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
-        if (SLIDES_DATA[state.slideIndex]?.id !== 10) return;
+        if (SLIDES_DATA[state.slideIndex]?.id !== 16) return;
         updateIntroSlidingTabs();
         updateIntroArrayTiles(getIntroStepData(), false);
         rebuildIntroSvgEdges(getIntroScenario());
@@ -1940,7 +2270,7 @@ function mountIntrosortSlide() {
   }
 
   requestAnimationFrame(() => {
-    if (SLIDES_DATA[state.slideIndex]?.id !== 10) return;
+    if (SLIDES_DATA[state.slideIndex]?.id !== 16) return;
     updateIntroSlidingTabs();
     updateIntroArrayTiles(getIntroStepData(), false);
     rebuildIntroSvgEdges(getIntroScenario());
@@ -2822,7 +3152,7 @@ function updateHeapMetadataUI(frame) {
   if (swapsEl) swapsEl.textContent = String(frame.swaps);
 
   const subtitleEl = document.querySelector('.slide-subtitle');
-  if (subtitleEl && SLIDES_DATA[state.slideIndex]?.id === 15) {
+  if (subtitleEl && SLIDES_DATA[state.slideIndex]?.id === 21) {
     subtitleEl.textContent = getHeapHeaderSubtitle();
   }
 }
@@ -3103,7 +3433,7 @@ function mountHeapsortSlide() {
     state.heapResizeObserver = new ResizeObserver(() => {
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
-        if (SLIDES_DATA[state.slideIndex]?.id !== 15) return;
+        if (SLIDES_DATA[state.slideIndex]?.id !== 21) return;
         repositionHeapTreeGeometry();
         renderHeapFrame(false);
       });
@@ -3113,7 +3443,7 @@ function mountHeapsortSlide() {
   }
 
   requestAnimationFrame(() => {
-    if (SLIDES_DATA[state.slideIndex]?.id !== 15) return;
+    if (SLIDES_DATA[state.slideIndex]?.id !== 21) return;
     repositionHeapTreeGeometry();
     renderHeapFrame(false);
   });
@@ -3879,36 +4209,48 @@ function renderSlideBody(slide) {
     case 3:
       return renderSlide3();
     case 4:
-      return renderSlide4();
+      return renderSlideTimMech1();
     case 5:
-      return renderSlide5();
+      return renderSlideTimMech2();
     case 6:
-      return renderSlide6();
+      return renderSlideTimMech3();
     case 7:
-      return renderSlide7();
+      return renderSlideTimMech4();
     case 8:
-      return renderSlide8();
+      return renderSlideTimGallopTrace();
     case 9:
-      return renderSlide9();
+      return renderSlideTimGallopCode();
     case 10:
-      return renderSlide10();
+      return renderSlide4();
     case 11:
-      return renderSlide11();
+      return renderSlide5();
     case 12:
-      return renderSlide12();
+      return renderSlide6();
     case 13:
-      return renderSlide13();
+      return renderSlide7();
     case 14:
-      return renderSlide14();
+      return renderSlide8();
     case 15:
-      return renderSlide15();
+      return renderSlide9();
     case 16:
-      return renderSlide16();
+      return renderSlide10();
     case 17:
-      return renderSlide17();
+      return renderSlide11();
     case 18:
-      return renderSlide18();
+      return renderSlide12();
     case 19:
+      return renderSlide13();
+    case 20:
+      return renderSlide14();
+    case 21:
+      return renderSlide15();
+    case 22:
+      return renderSlide16();
+    case 23:
+      return renderSlide17();
+    case 24:
+      return renderSlide18();
+    case 25:
       return renderSlide19();
     default:
       return '';
@@ -3924,9 +4266,9 @@ function stopAllTimers() {
 function renderSlideHeaderHtml(slide, total) {
   if (slide.id === 1) return '';
   const subtitle =
-    slide.id === 4
+    slide.id === 10
       ? getTimsortHeaderSubtitle()
-      : slide.id === 15
+      : slide.id === 21
         ? getHeapHeaderSubtitle()
         : slide.subtitle;
   return `
@@ -4083,9 +4425,9 @@ function renderSlideChange(animate = true) {
     }
   }
 
-  if (slide.id === 10) {
+  if (slide.id === 16) {
     mountIntrosortSlide();
-  } else if (slide.id === 15) {
+  } else if (slide.id === 21) {
     mountHeapsortSlide();
   }
 
@@ -4230,7 +4572,7 @@ document.addEventListener('input', (e) => {
 document.addEventListener('keydown', (e) => {
   if (['INPUT', 'TEXTAREA'].includes(e.target?.tagName)) return;
 
-  if (SLIDES_DATA[state.slideIndex]?.id === 4) {
+  if (SLIDES_DATA[state.slideIndex]?.id === 10) {
     if (e.key === 'p' || e.key === 'P') {
       e.preventDefault();
       toggleTimsortPlay();
@@ -4246,7 +4588,7 @@ document.addEventListener('keydown', (e) => {
       timsortStepForward();
       return;
     }
-  } else if (SLIDES_DATA[state.slideIndex]?.id === 10) {
+  } else if (SLIDES_DATA[state.slideIndex]?.id === 16) {
     if (e.key === 'p' || e.key === 'P') {
       e.preventDefault();
       toggleIntroPlay();
@@ -4272,7 +4614,7 @@ document.addEventListener('keydown', (e) => {
       switchIntroTab('tab2');
       return;
     }
-  } else if (SLIDES_DATA[state.slideIndex]?.id === 15) {
+  } else if (SLIDES_DATA[state.slideIndex]?.id === 21) {
     if (e.key === 'p' || e.key === 'P') {
       e.preventDefault();
       toggleHeapPlay();
@@ -4293,7 +4635,7 @@ document.addEventListener('keydown', (e) => {
       jumpHeapStep(0);
       return;
     }
-  } else if (SLIDES_DATA[state.slideIndex]?.id === 16) {
+  } else if (SLIDES_DATA[state.slideIndex]?.id === 22) {
     if (e.key === '1') {
       e.preventDefault();
       setHs16Focus('iter');
@@ -4314,7 +4656,7 @@ document.addEventListener('keydown', (e) => {
       clearHs16Focus();
       return;
     }
-  } else if (SLIDES_DATA[state.slideIndex]?.id === 18) {
+  } else if (SLIDES_DATA[state.slideIndex]?.id === 24) {
     if (e.key === 'd' || e.key === 'D') {
       e.preventDefault();
       toggleHs17Dos();
