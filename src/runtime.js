@@ -1084,8 +1084,8 @@ Output: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]</pre>
         <div class="bento-card bento-card-accent flex-1 bento-item" style="--stagger:4">
           <h3 class="bento-title">Lưu ý kỹ thuật &amp; Tính ổn định</h3>
           <p class="bento-body mt-2">
-            • Dùng <code>arr[j] &gt; key</code> (thay vì <code>&gt;=</code>) trong <code>insertion_sort</code> và <code>arr[i] &lt;= arr[j]</code> trong <code>merge</code> để giữ nguyên thứ tự các khóa bằng nhau.<br/>
-            • Bản sản xuất CPython (<code>listobject.c</code>) bổ sung đảo run giảm dần, bất biến merge stack và galloping mode.
+            • Dùng <code>key &lt; arr[mid]</code> (thay vì <code>&lt;=</code>) trong <code>binary_insertion_sort</code> (giảm so sánh còn <code>O(log k)</code>) và <code>arr[i] &lt;= arr[j]</code> trong <code>merge</code> để giữ nguyên thứ tự các khóa bằng nhau.<br/>
+            • Bản sản xuất CPython (<code>listobject.c</code>) bổ sung đảo run giảm dần, bất biến merge stack và galloping mode (Slide 04–09).
           </p>
         </div>
       </div>

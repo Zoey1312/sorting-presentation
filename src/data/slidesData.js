@@ -92,18 +92,26 @@ export const TIMSORT_PYTHON_TABS = [
   {
     id: 'full',
     label: 'Toàn bộ timsort_demo.py',
-    description: 'Mã nguồn đầy đủ biến thể Timsort rút gọn phục vụ học tập (Python 3+, MIN_RUN = 4).',
+    description:
+      'Mã nguồn đầy đủ biến thể Timsort rút gọn dùng Binary Insertion Sort phục vụ học tập (Python 3+, MIN_RUN = 4).',
     code: `MIN_RUN = 4  # Minrun cố định để minh họa sư phạm
 
 
-def insertion_sort(arr: list[int], left: int, right: int) -> None:
-    for i in range(left + 1, right + 1):
+def binary_insertion_sort(
+    arr: list[int], left: int, right: int, start: int
+) -> None:
+    # arr[left : start] đã có thứ tự -> chỉ chèn phần mở rộng từ start..right
+    for i in range(start, right + 1):
         key = arr[i]
-        j = i - 1
-        while j >= left and arr[j] > key:  # Dùng > thay vì >= để giữ tính ổn định (Stable)
-            arr[j + 1] = arr[j]
-            j -= 1
-        arr[j + 1] = key
+        lo, hi = left, i
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if key < arr[mid]:  # Dùng < thay vì <= để giữ tính ổn định (Stable)
+                hi = mid
+            else:
+                lo = mid + 1
+        arr[lo + 1 : i + 1] = arr[lo : i]
+        arr[lo] = key
 
 
 def merge(arr: list[int], left: int, mid: int, right: int) -> None:
@@ -135,7 +143,7 @@ def tim_sort(arr: list[int]) -> list[int]:
         while natural_end < n and arr[natural_end - 1] <= arr[natural_end]:
             natural_end += 1
         end = min(n, max(natural_end, start + MIN_RUN))
-        insertion_sort(arr, start, end - 1)
+        binary_insertion_sort(arr, start, end - 1, natural_end)
         runs.append((start, end - 1))
         start = end
 
@@ -163,7 +171,8 @@ if __name__ == "__main__":
   {
     id: 'tim_sort',
     label: '1. tim_sort()',
-    description: 'Quét mảng tạo run tự nhiên, mở rộng đến MIN_RUN, lưu ranh giới (start, end) vào danh sách runs và gộp theo từng lượt.',
+    description:
+      'Quét mảng tạo run tự nhiên, mở rộng phần chưa sắp xếp từ natural_end đến MIN_RUN bằng binary_insertion_sort(), lưu (start, end) và gộp theo từng lượt.',
     code: `def tim_sort(arr: list[int]) -> list[int]:
     n = len(arr)
     if n < 2:
@@ -178,7 +187,7 @@ if __name__ == "__main__":
         while natural_end < n and arr[natural_end - 1] <= arr[natural_end]:
             natural_end += 1
         end = min(n, max(natural_end, start + MIN_RUN))
-        insertion_sort(arr, start, end - 1)
+        binary_insertion_sort(arr, start, end - 1, natural_end)
         runs.append((start, end - 1))
         start = end
 
@@ -197,19 +206,27 @@ if __name__ == "__main__":
     return arr`,
   },
   {
-    id: 'insertion_sort',
-    label: '2. insertion_sort()',
-    description: 'Sắp xếp đoạn đóng [left, right]. Điều kiện arr[j] > key (không dùng >=) giúp giữ nguyên thứ tự các phần tử bằng khóa.',
-    code: `# Insertion sort trên đoạn đóng [left, right]
-def insertion_sort(arr: list[int], left: int, right: int) -> None:
-    for i in range(left + 1, right + 1):
+    id: 'binary_insertion_sort',
+    label: '2. binary_insertion_sort()',
+    description:
+      'Mở rộng run trên đoạn đóng [left, right] bắt đầu từ vị trí start (natural_end). Tìm vị trí chèn bằng Binary Search O(log k) với điều kiện key < arr[mid] (không dùng <=) để bảo toàn tính ổn định.',
+    code: `# Binary Insertion Sort trên đoạn đóng [left, right], tận dụng prefix [left..start-1] đã sắp xếp
+def binary_insertion_sort(
+    arr: list[int], left: int, right: int, start: int
+) -> None:
+    for i in range(start, right + 1):
         key = arr[i]
-        j = i - 1
-        # Dùng > thay vì >= để không đổi thứ tự các khóa bằng nhau (Stable)
-        while j >= left and arr[j] > key:
-            arr[j + 1] = arr[j]
-            j -= 1
-        arr[j + 1] = key`,
+        lo, hi = left, i
+        while lo < hi:
+            mid = (lo + hi) // 2
+            # Dùng < thay vì <= để phần tử mới bằng khóa đứng sau phần tử cũ (Stable)
+            if key < arr[mid]:
+                hi = mid
+            else:
+                lo = mid + 1
+        # Dịch phải và chèn key vào đúng vị trí lo
+        arr[lo + 1 : i + 1] = arr[lo : i]
+        arr[lo] = key`,
   },
   {
     id: 'merge',
@@ -540,10 +557,10 @@ export const SLIDES_DATA = [
     chapter: 'timsort',
     theme: 'timsort',
     title: 'Timsort — Cài đặt bằng Python (Python Implementation)',
-    subtitle: 'Biến thể minh họa rút gọn gồm tim_sort(), insertion_sort() và merge()',
+    subtitle: 'Biến thể minh họa gồm tim_sort(), binary_insertion_sort() và merge()',
     duration: '1.0 phút',
     speakerNotes:
-      'Đây là mã nguồn Python 3+ cài đặt 3 hàm cốt lõi: tim_sort() quét run tự nhiên và gộp theo cặp từng lượt; insertion_sort() sắp xếp đoạn đóng [left, right] sử dụng điều kiện arr[j] > key (thay vì >=) để bảo toàn tính ổn định; và merge() dùng mảng đệm temp với điều kiện arr[i] <= arr[j] nhằm ưu tiên phần tử run trái khi bằng khóa. Lưu ý đây là mô hình giảng dạy (MIN_RUN = 4), bản sản xuất trong CPython (Objects/listobject.c) có thêm đảo run giảm dần, bất biến merge stack và galloping mode.',
+      'Đây là mã nguồn Python 3+ cài đặt 3 hàm cốt lõi: tim_sort() quét run tự nhiên và gộp theo cặp từng lượt; binary_insertion_sort() tận dụng đoạn [left..natural_end-1] đã tăng sẵn và dùng tìm kiếm nhị phân O(log k) với điều kiện key < arr[mid] (thay vì <=) để bảo toàn tính ổn định; và merge() dùng mảng đệm temp với điều kiện arr[i] <= arr[j] nhằm ưu tiên phần tử run trái khi bằng khóa. Bản sản xuất trong CPython (Objects/listobject.c) bổ sung thêm đảo run giảm dần, bất biến merge stack và galloping mode như đã phân tích ở Slide 04–09.',
   },
   {
     id: 12,
